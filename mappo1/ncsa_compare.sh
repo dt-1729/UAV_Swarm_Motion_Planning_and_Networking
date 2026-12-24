@@ -3,7 +3,7 @@
 #   sbatch ncsa_compare.sh --model training_results/run/checkpoints/episode_000025.pt
 # Extra arguments are passed to compare.py, for example:
 #   sbatch ncsa_compare.sh --model /path/to/policy.pt --trials 10 --max-time 500
-# Override the Python environment if necessary:
+# By default, use the .venv alongside the repository. Override it if necessary:
 #   sbatch --export=ALL,PYTHON_BIN=/path/to/python ncsa_compare.sh --model /path/to/policy.pt
 # Account, partition, and wall time can be overridden with sbatch options.
 #SBATCH --account=dtiwari2-ic
@@ -26,7 +26,7 @@ if [[ ! -f compare.py ]]; then
     exit 1
 fi
 
-PYTHON_BIN="${PYTHON_BIN:-$SLURM_SUBMIT_DIR/../.venv/bin/python}"
+PYTHON_BIN="${PYTHON_BIN:-$SLURM_SUBMIT_DIR/../../.venv/bin/python}"
 if [[ ! -x "$PYTHON_BIN" ]]; then
     echo "ERROR: Python executable not found or not executable: $PYTHON_BIN" >&2
     echo "Set PYTHON_BIN to a cluster Python environment containing the project dependencies." >&2
