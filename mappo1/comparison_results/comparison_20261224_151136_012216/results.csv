@@ -1,0 +1,3 @@
+n_sensors,n_uavs,n_chains,seed,area_m2,side_m,initial_layout_sha256,method,completed,termination,visited_fraction,simulated_time_s,capped_completion_time_s,energy_kj
+15,4,2,0,299999.99999999994,547.722557505166,80e6b0644b69f2ce79c795142ac62def7f09736d03f1f8efd53715d7ad7efb80,Heuristic,False,time_limit,0.5333333333333333,500.0000000000452,500.0,283.6542738601716
+15,4,2,0,299999.99999999994,547.722557505166,80e6b0644b69f2ce79c795142ac62def7f09736d03f1f8efd53715d7ad7efb80,Policy,False,time_limit,0.2,500.0000000000452,500.0,284.39674327917936

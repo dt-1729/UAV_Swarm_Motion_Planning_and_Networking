@@ -1,0 +1,2 @@
+n_sensors,n_uavs,trials,mean_time_s,ci_low_time_s,ci_high_time_s,mean_energy_kj,ci_low_energy_kj,ci_high_energy_kj
+15,4,1,0.0,,,0.7424694190077616,,

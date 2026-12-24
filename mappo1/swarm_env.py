@@ -32,6 +32,7 @@ class UAVSwarmEnv3D:
 		self.use_height_filter = False
 		self.use_parent_tree_filter = True
 		self.collision_filter_failures = 0
+		self.log_steps = True
 		self.n_sensors = n_sensors
 		self.box_size = box_size
 		self.seed = seed
@@ -1468,7 +1469,8 @@ class UAVSwarmEnv3D:
 			"collected_sensors": list(self._collected_sensor_events),
 		}
 
-		print(f"time: {self.current_time:.4f}\tcumulative_collected_sensor: {self.uav_sensor_coverage.sum():.4f}")
+		if self.log_steps:
+			print(f"time: {self.current_time:.4f}\tcumulative_collected_sensor: {self.uav_sensor_coverage.sum():.4f}")
 
 		return next_state, reward, terminated, truncated, info
 

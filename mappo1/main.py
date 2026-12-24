@@ -24,7 +24,7 @@ else:
     )
 
 
-def parse_args():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Train or simulate a UAV swarm policy.")
     parser.add_argument("-nu", "--n-uavs", type=int, default=3)
     parser.add_argument("-ns", "--n-sensors", type=int, default=10)
@@ -74,7 +74,7 @@ def parse_args():
         "--resume", type=Path,
         help="resume with the same environment options, saving in the original run directory by default",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.mode is None:
         args.mode = "model" if args.model is not None else "heuristic"
     if args.mode == "heuristic" and args.model is not None:
@@ -96,18 +96,20 @@ def parse_args():
     return args
 
 
-def main():
-    args = parse_args()
+def build_environment(args, box_size=1000.0):
+    """Create the configured environment with fixed physical communication ranges."""
     n_uavs = args.n_uavs
+    scale = 1000.0 / box_size
     env = UAVSwarmEnv3D(
         n_uavs=n_uavs,
         n_sensors=args.n_sensors,
         n_obstacles=0,
-        box_size=1000.0,
-        min_uav_height=2.0,
+        box_size=box_size,
+        min_uav_height=2.0 * scale,
         com_params={
-            "u2u_range": 10.0, "u2u_safe_dist": 0.5, "u2s_range": 5.0,
-            "u2b_range": 20.0, "u2s_visibility_range": 100.0,
+            "u2u_range": 10.0 * scale, "u2u_safe_dist": 0.5 * scale,
+            "u2s_range": 5.0 * scale, "u2b_range": 20.0 * scale,
+            "u2s_visibility_range": 100.0 * scale,
         },
         simulation_params={"init_time": 0.0, "dt": 0.1, "max_time": args.max_time, "max_energy": 1.0e5},
         reward_params={
@@ -140,6 +142,13 @@ def main():
         head_min_speed=args.head_min_speed,
         head_slow_radius=args.head_slow_radius,
     )
+    return env
+
+
+def main():
+    args = parse_args()
+    n_uavs = args.n_uavs
+    env = build_environment(args)
     if args.mode == "heuristic":
         trajectory = simulate_heuristic(
             env,
@@ -150,25 +159,20 @@ def main():
     else:
         import torch
         if __package__:
-            from .pair_policy_mlp import PairPolicyMLP
+            from .pair_policy_mlp import PairPolicyMLP, load_pair_policy
         else:
-            from pair_policy_mlp import PairPolicyMLP
+            from pair_policy_mlp import PairPolicyMLP, load_pair_policy
 
         torch.manual_seed(args.seed)
         checkpoint = torch.load(args.resume, map_location="cpu", weights_only=True) if args.resume else None
         if checkpoint is not None:
             state_dict = checkpoint["policy"]
-        elif args.model is not None:
-            state_dict = torch.load(args.model, map_location="cpu", weights_only=True)
-            if "policy" in state_dict:
-                state_dict = state_dict["policy"]
-        else:
-            state_dict = None
-        if state_dict is None:
-            policy = PairPolicyMLP()
-        else:
             policy = PairPolicyMLP(hidden_dim=state_dict["sensor_encoder.0.weight"].shape[0])
             policy.load_state_dict(state_dict)
+        elif args.model is not None:
+            policy = load_pair_policy(args.model)
+        else:
+            policy = PairPolicyMLP()
         env.use_collision_filter = args.collision_filter
         env.use_height_filter = args.height_filter
         if args.mode == "train":

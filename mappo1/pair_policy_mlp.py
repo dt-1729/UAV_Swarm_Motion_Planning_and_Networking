@@ -93,3 +93,13 @@ class PairPolicyMLP(nn.Module):
         masked_scores = torch.where(has_valid_pair, masked_scores, torch.zeros_like(masked_scores))
         probabilities = torch.softmax(masked_scores, dim=-1).masked_fill(~flat_mask, 0)
         return probabilities.reshape_as(scores), pair_mask
+
+
+def load_pair_policy(path):
+    """Load a policy state_dict or the policy from a training checkpoint."""
+    state_dict = torch.load(path, map_location="cpu", weights_only=True)
+    if "policy" in state_dict:
+        state_dict = state_dict["policy"]
+    policy = PairPolicyMLP(hidden_dim=state_dict["sensor_encoder.0.weight"].shape[0])
+    policy.load_state_dict(state_dict)
+    return policy
