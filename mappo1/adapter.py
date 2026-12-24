@@ -1,4 +1,4 @@
-"""Convert swarm states into inputs for the MLP policy and critic."""
+"""Convert swarm states into inputs for pair policies and the critic."""
 
 import numpy as np
 import torch
@@ -7,8 +7,8 @@ import torch
 def states_to_policy_tensors(states, device=None):
     """Return policy inputs batched in ascending follower UAV-ID order.
 
-    The returned tuple can be passed directly to PairPolicyMLP. UAV IDs for
-    the batch rows are sorted(states["follower_state"]).
+    The returned tuple can be passed directly to either pair policy. UAV IDs
+    for the batch rows are sorted(states["follower_state"]).
     """
     followers = states["follower_state"]
     follower_ids = sorted(followers)

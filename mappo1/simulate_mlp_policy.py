@@ -1,4 +1,4 @@
-"""Simulate sensor and parent selection with the MLP pair policy."""
+"""Simulate sensor and parent selection with either pair policy."""
 
 import numpy as np
 import torch

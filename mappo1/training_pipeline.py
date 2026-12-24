@@ -1,6 +1,6 @@
 """MAPPO training for the pair policy and centralized swarm critic.
 
-Create a configured UAVSwarmEnv3D, PairPolicyMLP, and CentralCriticMLP, then
+Create a configured UAVSwarmEnv3D, pair policy, and CentralCriticMLP, then
 call MAPPOTrainer(env, policy, critic).train(num_episodes). Use save() to write
 the policy state_dict in the format accepted by main.py --model.
 """
@@ -240,6 +240,7 @@ class MAPPOTrainer:
         rng_name, rng_keys, rng_pos, rng_has_gauss, rng_cached = self.env.rng.get_state()
         checkpoint = {
             "policy": self.policy.state_dict(),
+            "policy_type": self.policy.policy_name,
             "critic": self.critic.state_dict(),
             "policy_optimizer": self.policy_optimizer.state_dict(),
             "critic_optimizer": self.critic_optimizer.state_dict(),

@@ -63,6 +63,10 @@ def parse_args(argv=None):
         help="policy state_dict or training checkpoint for simulation or initializing training",
     )
     parser.add_argument(
+        "--policy", choices=("pair_policy_mlp", "pair_policy_SA"),
+        help="policy architecture (default: pair_policy_mlp, or inferred from the checkpoint)",
+    )
+    parser.add_argument(
         "--episodes", type=int, default=100,
         help="number of training episodes to run (additional episodes when resuming)",
     )
@@ -159,20 +163,18 @@ def main():
     else:
         import torch
         if __package__:
-            from .pair_policy_mlp import PairPolicyMLP, load_pair_policy
+            from .pair_policy_mlp import create_pair_policy, load_pair_policy, policy_from_state_dict
         else:
-            from pair_policy_mlp import PairPolicyMLP, load_pair_policy
+            from pair_policy_mlp import create_pair_policy, load_pair_policy, policy_from_state_dict
 
         torch.manual_seed(args.seed)
         checkpoint = torch.load(args.resume, map_location="cpu", weights_only=True) if args.resume else None
         if checkpoint is not None:
-            state_dict = checkpoint["policy"]
-            policy = PairPolicyMLP(hidden_dim=state_dict["sensor_encoder.0.weight"].shape[0])
-            policy.load_state_dict(state_dict)
+            policy = policy_from_state_dict(checkpoint["policy"], args.policy)
         elif args.model is not None:
-            policy = load_pair_policy(args.model)
+            policy = load_pair_policy(args.model, args.policy)
         else:
-            policy = PairPolicyMLP()
+            policy = create_pair_policy(args.policy or "pair_policy_mlp")
         env.use_collision_filter = args.collision_filter
         env.use_height_filter = args.height_filter
         if args.mode == "train":
@@ -202,7 +204,7 @@ def main():
                 output_dir = checkpoint_dir.parent if checkpoint_dir.name == "checkpoints" else checkpoint_dir
             elif output_dir is None:
                 stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-                output_dir = Path("training_results") / f"train_ns_{args.n_sensors}_nu_{n_uavs}_{stamp}"
+                output_dir = Path("training_results") / policy.policy_name / f"train_ns_{args.n_sensors}_nu_{n_uavs}_{stamp}"
             if args.resume is not None and args.output_dir is not None:
                 output_dir.mkdir(parents=True, exist_ok=False)
             elif not resume_in_place:
@@ -241,7 +243,9 @@ def main():
     output_dir = args.output_dir
     if output_dir is None:
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        prefix = "heur" if args.mode == "heuristic" else "mlp"
+        prefix = "heur" if args.mode == "heuristic" else (
+            "mlp" if policy.policy_name == "pair_policy_mlp" else policy.policy_name
+        )
         output_dir = Path("rollout_visualizations") / f"{prefix}_ns_{args.n_sensors}_nu_{n_uavs}_{stamp}"
     output_dir.mkdir(parents=True, exist_ok=True)
     save_rollout_trajectory(trajectory, str(output_dir / "rollout_trajectory.json.gz"))

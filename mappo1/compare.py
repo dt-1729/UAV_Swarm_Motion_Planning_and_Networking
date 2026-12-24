@@ -1,7 +1,8 @@
 """Compare heuristic and policy rollouts from identical initial swarm states.
 
 Example:
-    python3 compare.py --model training_results/run/checkpoints/episode_000025.pt
+    python3 compare.py --model training_results/pair_policy_mlp/run/checkpoints/episode_000025.pt
+    python3 compare.py --model /path/to/first.pt /path/to/second.pt
 
 The default experiment uses ten paired seeds for each of ten problem sizes.
 Sensor area scales linearly relative to 50 sensors in a 1000 m square. Physical
@@ -18,6 +19,7 @@ import copy
 import csv
 from datetime import datetime
 import hashlib
+from itertools import combinations
 import json
 from pathlib import Path
 
@@ -39,17 +41,16 @@ else:
     from simulate_mlp_policy import simulate_mlp_policy
 
 
-SCENARIOS = (
-    (15, 4), (24, 6), (34, 8), (43, 9), (53, 11),
-    (62, 13), (72, 15), (81, 16), (91, 18), (100, 20),
-)
 # SCENARIOS = (
-#     (15, 4),
+#     (15, 4), (24, 6), (34, 8), (43, 9), (53, 11),
+#     (62, 13), (72, 15), (81, 16), (91, 18), (100, 20),
 # )
-METHODS = ("Heuristic", "Policy")
+SCENARIOS = (
+    (15, 4), (34, 8), (53, 11), (72, 15), (100, 20), 
+)
 RESULT_FIELDS = (
     "n_sensors", "n_uavs", "n_chains", "seed", "area_m2", "side_m", "initial_layout_sha256",
-    "method", "completed", "termination", "visited_fraction",
+    "method", "completed", "termination", "visited_fraction", "sensors_collected",
     "simulated_time_s", "capped_completion_time_s", "energy_kj",
 )
 
@@ -67,7 +68,10 @@ def scenario_arg(value):
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--model", type=Path, required=True, help="trained policy or training checkpoint")
+    parser.add_argument(
+        "--model", type=Path, nargs="+", action="append", required=True,
+        help="trained policies or checkpoints; repeat or provide multiple paths",
+    )
     parser.add_argument("--trials", type=int, default=10, help="paired seeds per problem size (default: 10)")
     parser.add_argument("--seed", type=int, default=0, help="first paired seed (default: 0)")
     parser.add_argument("--max-time", type=float, default=500.0, help="time limit in seconds (default: 500)")
@@ -77,6 +81,7 @@ def parse_args(argv=None):
     )
     parser.add_argument("--output-dir", type=Path, help="new directory for results and plots")
     args = parser.parse_args(argv)
+    args.model = [path for group in args.model for path in group]
     if args.trials < 1 or args.seed < 0 or args.max_time <= 0 or not np.isfinite(args.max_time):
         parser.error("trials must be positive, seed nonnegative, and max-time finite and positive")
     if args.seed + args.trials > 2**32:
@@ -94,7 +99,7 @@ def initial_layout_hash(env):
 
 
 def rollout_metrics(env, trajectory, time_limit):
-    """Measure capped completion time and total energy through the observed rollout."""
+    """Measure collection, capped completion time, and energy through the rollout."""
     times = np.asarray(trajectory["times"], dtype=float)
     locations = np.asarray(trajectory["uav_locs"], dtype=float)
     intervals = np.diff(times)
@@ -116,6 +121,7 @@ def rollout_metrics(env, trajectory, time_limit):
         "completed": completed,
         "termination": termination,
         "visited_fraction": float(trajectory["visited_fraction"][last_frame]),
+        "sensors_collected": int(np.count_nonzero(trajectory["visited_mask"][last_frame])),
         "simulated_time_s": float(times[-1]),
         "capped_completion_time_s": min(float(times[completed_frames[0]]), time_limit) if completed else time_limit,
         "energy_kj": energy_kj,
@@ -140,7 +146,7 @@ def make_environment(n_sensors, n_uavs, seed, max_time):
     return env, side
 
 
-def summarize(results, scenarios, trials):
+def summarize(results, scenarios, trials, methods):
     """Compute per-method and paired-difference percentile bootstrap intervals."""
     rng = np.random.default_rng(0)
     summary = []
@@ -149,7 +155,7 @@ def summarize(results, scenarios, trials):
         rows = [r for r in results if (r["n_sensors"], r["n_uavs"]) == (n_sensors, n_uavs)]
         by_method = {
             method: sorted((r for r in rows if r["method"] == method), key=lambda r: r["seed"])
-            for method in METHODS
+            for method in methods
         }
         indices = rng.integers(0, trials, size=(2000, trials))
 
@@ -161,10 +167,11 @@ def summarize(results, scenarios, trials):
             lower, upper = np.percentile(values[indices].mean(axis=1), (2.5, 97.5))
             return mean, float(lower), float(upper)
 
-        for method in METHODS:
+        for method in methods:
             method_rows = by_method[method]
             time = stats([r["capped_completion_time_s"] for r in method_rows])
             energy = stats([r["energy_kj"] for r in method_rows])
+            collected = stats([r["sensors_collected"] for r in method_rows])
             completed = sum(r["completed"] for r in method_rows)
             summary.append({
                 "n_sensors": n_sensors, "n_uavs": n_uavs, "area_m2": method_rows[0]["area_m2"],
@@ -173,16 +180,25 @@ def summarize(results, scenarios, trials):
                 "mean_visited_fraction": float(np.mean([r["visited_fraction"] for r in method_rows])),
                 "mean_capped_time_s": time[0], "time_ci_low_s": time[1], "time_ci_high_s": time[2],
                 "mean_energy_kj": energy[0], "energy_ci_low_kj": energy[1], "energy_ci_high_kj": energy[2],
+                "mean_sensors_collected": collected[0],
+                "sensors_collected_ci_low": collected[1], "sensors_collected_ci_high": collected[2],
             })
-        difference = {"n_sensors": n_sensors, "n_uavs": n_uavs, "trials": trials}
-        for field, label in (("capped_completion_time_s", "time_s"), ("energy_kj", "energy_kj")):
-            values = [
-                policy[field] - heuristic[field]
-                for heuristic, policy in zip(by_method["Heuristic"], by_method["Policy"])
-            ]
-            mean, low, high = stats(values)
-            difference.update({f"mean_{label}": mean, f"ci_low_{label}": low, f"ci_high_{label}": high})
-        differences.append(difference)
+        for reference, method in combinations(methods, 2):
+            difference = {
+                "n_sensors": n_sensors, "n_uavs": n_uavs, "trials": trials,
+                "reference_method": reference, "method": method,
+            }
+            for field, label in (
+                ("capped_completion_time_s", "time_s"), ("energy_kj", "energy_kj"),
+                ("sensors_collected", "sensors_collected"),
+            ):
+                values = [
+                    candidate[field] - baseline[field]
+                    for baseline, candidate in zip(by_method[reference], by_method[method])
+                ]
+                mean, low, high = stats(values)
+                difference.update({f"mean_{label}": mean, f"ci_low_{label}": low, f"ci_high_{label}": high})
+            differences.append(difference)
     return summary, differences
 
 
@@ -193,20 +209,23 @@ def write_rows(path, rows):
         writer.writerows(rows)
 
 
-def plot_results(summary, scenarios, trials, output_dir):
+def plot_results(summary, scenarios, trials, methods, output_dir):
     plt.rcParams.update({
         "font.size": 9, "axes.labelsize": 10, "xtick.labelsize": 8, "ytick.labelsize": 8,
         "pdf.fonttype": 42, "ps.fonttype": 42, "svg.fonttype": "none",
     })
-    fig, axes = plt.subplots(3, 1, figsize=(7.1, 7.2), sharex=True, constrained_layout=True)
+    fig, axes = plt.subplots(4, 1, figsize=(7.1, 9.2), sharex=True, constrained_layout=True)
     x = np.arange(len(scenarios))
-    styles = {"Heuristic": ("#0072B2", "o", "-"), "Policy": ("#D55E00", "s", "--")}
-    for method in METHODS:
+    colors = ("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#000000")
+    markers = ("o", "s", "^", "D", "v", "P", "X")
+    for index, method in enumerate(methods):
         data = [row for row in summary if row["method"] == method]
-        color, marker, linestyle = styles[method]
+        color, marker = colors[index % len(colors)], markers[index % len(markers)]
+        linestyle = "-" if index == 0 else "--"
         for ax, mean_key, low_key, high_key in (
             (axes[0], "mean_capped_time_s", "time_ci_low_s", "time_ci_high_s"),
             (axes[1], "mean_energy_kj", "energy_ci_low_kj", "energy_ci_high_kj"),
+            (axes[2], "mean_sensors_collected", "sensors_collected_ci_low", "sensors_collected_ci_high"),
         ):
             means = np.array([row[mean_key] for row in data])
             ax.plot(x, means, marker=marker, markerfacecolor="white", markersize=4,
@@ -214,17 +233,18 @@ def plot_results(summary, scenarios, trials, output_dir):
             if trials > 1:
                 ax.fill_between(x, [row[low_key] for row in data], [row[high_key] for row in data],
                                 color=color, alpha=0.16, linewidth=0)
-        axes[2].plot(x, [100 * row["completion_rate"] for row in data], marker=marker,
+        axes[3].plot(x, [100 * row["completion_rate"] for row in data], marker=marker,
                      markerfacecolor="white", markersize=4, color=color,
                      linestyle=linestyle, linewidth=1.5, label=method)
     axes[0].set_ylabel("Capped completion time (s)")
     axes[1].set_ylabel("Energy until stop (kJ)")
-    axes[2].set_ylabel("Completed runs (%)")
-    axes[2].set_ylim(-3, 103)
-    axes[2].set_xlabel("Problem size (sensors / UAVs)")
-    axes[2].set_xticks(x, [f"{s} / {u}" for s, u in scenarios])
+    axes[2].set_ylabel("Sensors collected")
+    axes[3].set_ylabel("Completed runs (%)")
+    axes[3].set_ylim(-3, 103)
+    axes[3].set_xlabel("Problem size (sensors / UAVs)")
+    axes[3].set_xticks(x, [f"{s} / {u}" for s, u in scenarios])
     axes[0].legend(frameon=False, loc="best")
-    for ax, label in zip(axes, ("a", "b", "c")):
+    for ax, label in zip(axes, ("a", "b", "c", "d")):
         ax.grid(axis="y", alpha=0.25, linewidth=0.6)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
@@ -239,25 +259,36 @@ def plot_results(summary, scenarios, trials, output_dir):
 def main(argv=None):
     args = parse_args(argv)
     scenarios = tuple(args.scenario) if args.scenario else SCENARIOS
-    policy = load_pair_policy(args.model)
+    policy_names = ["Policy"] if len(args.model) == 1 else [
+        f"Policy {index}" for index in range(1, len(args.model) + 1)
+    ]
+    policies = {name: load_pair_policy(path) for name, path in zip(policy_names, args.model)}
+    methods = ("Heuristic", *policy_names)
     output_dir = args.output_dir
     if output_dir is None:
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         output_dir = Path("comparison_results") / f"comparison_{stamp}"
     output_dir.mkdir(parents=True, exist_ok=False)
     config = {
-        "model": str(args.model.resolve()), "model_sha256": hashlib.sha256(args.model.read_bytes()).hexdigest(),
+        "models": [
+            {"method": name, "path": str(path.resolve()), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+            for name, path in zip(policy_names, args.model)
+        ],
         "trials": args.trials, "first_seed": args.seed,
         "max_time_s": args.max_time, "scenarios": scenarios,
         "reference_sensors": 50, "reference_area_m2": 1_000_000,
         "sensor_layout": "stratified", "head_motion": "stationary",
         "time_metric": "completion time capped at max_time; incomplete runs use max_time",
+        "sensors_collected_metric": "number of unique sensors visited at the observed stop or time limit",
         "energy_metric": (
             "sum of modelled power at average step velocities, including head and hover, "
             "until rollout stop or time limit; battery energy is not depleted"
         ),
         "uncertainty": "95% percentile bootstrap over paired seeds (2000 resamples; at least two trials)",
     }
+    if len(args.model) == 1:
+        config["model"] = config["models"][0]["path"]
+        config["model_sha256"] = config["models"][0]["sha256"]
     with (output_dir / "config.json").open("x") as file:
         json.dump(config, file, indent=2)
     results = []
@@ -286,14 +317,14 @@ def main(argv=None):
                     with (output_dir / "config.json").open("w") as config_file:
                         json.dump(config, config_file, indent=2)
                 state_hash = initial_layout_hash(initial_env)
-                for method in METHODS:
+                for method in methods:
                     env = copy.deepcopy(initial_env)
                     if initial_layout_hash(env) != state_hash:
                         raise RuntimeError("paired environments do not have the same initial state")
                     if method == "Heuristic":
                         trajectory = simulate_heuristic(env, reset=False)
                     else:
-                        trajectory = simulate_mlp_policy(env, policy, reset=False)
+                        trajectory = simulate_mlp_policy(env, policies[method], reset=False)
                     row = {
                         "n_sensors": n_sensors, "n_uavs": n_uavs, "n_chains": env.n_chains, "seed": seed,
                         "area_m2": float(side * side), "side_m": float(side),
@@ -304,11 +335,12 @@ def main(argv=None):
                     writer.writerow(row)
                     file.flush()
                     print(f"  {method}: {row['termination']}, time={row['capped_completion_time_s']:.2f} s, "
-                          f"energy={row['energy_kj']:.2f} kJ", flush=True)
-    summary, differences = summarize(results, scenarios, args.trials)
+                          f"energy={row['energy_kj']:.2f} kJ, "
+                          f"sensors={row['sensors_collected']}/{n_sensors}", flush=True)
+    summary, differences = summarize(results, scenarios, args.trials, methods)
     write_rows(output_dir / "summary.csv", summary)
     write_rows(output_dir / "paired_differences.csv", differences)
-    plot_results(summary, scenarios, args.trials, output_dir)
+    plot_results(summary, scenarios, args.trials, methods, output_dir)
     print(f"Comparison results saved to {output_dir}")
 
 
