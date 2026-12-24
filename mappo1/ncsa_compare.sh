@@ -1,9 +1,10 @@
 #!/bin/bash
 # Submit from the mappo1 directory on the Illinois Campus Cluster:
-#   sbatch ncsa_compare.sh --model training_results/run/checkpoints/episode_000025.pt
+#   sbatch ncsa_compare.sh --model training_results/pair_policy_mlp/run/checkpoints/episode_000025.pt
 # Extra arguments are passed to compare.py, for example:
 #   sbatch ncsa_compare.sh --model /path/to/policy.pt --trials 10 --max-time 500
-# By default, use the .venv alongside the repository. Override it if necessary:
+#   sbatch ncsa_compare.sh --model /path/to/first.pt /path/to/second.pt
+# Override the Python environment if necessary:
 #   sbatch --export=ALL,PYTHON_BIN=/path/to/python ncsa_compare.sh --model /path/to/policy.pt
 # Account, partition, and wall time can be overridden with sbatch options.
 #SBATCH --account=dtiwari2-ic

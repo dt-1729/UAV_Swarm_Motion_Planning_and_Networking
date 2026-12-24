@@ -8,6 +8,8 @@ from torch.nn import functional as F
 class PairPolicyMLP(nn.Module):
     """Score sensor-parent pairs using shared sensor, neighbor, and pair MLPs."""
 
+    policy_name = "pair_policy_mlp"
+
     def __init__(self, hidden_dim=128):
         super().__init__()
         self.sensor_encoder = nn.Sequential(
@@ -95,11 +97,30 @@ class PairPolicyMLP(nn.Module):
         return probabilities.reshape_as(scores), pair_mask
 
 
-def load_pair_policy(path):
+def create_pair_policy(policy_name, hidden_dim=128):
+    if policy_name == "pair_policy_mlp":
+        return PairPolicyMLP(hidden_dim=hidden_dim)
+    if policy_name == "pair_policy_SA":
+        if __package__:
+            from .pair_policy_SA import PairPolicySA
+        else:
+            from pair_policy_SA import PairPolicySA
+        return PairPolicySA(hidden_dim=hidden_dim)
+    raise ValueError(f"Unknown policy: {policy_name}")
+
+
+def policy_from_state_dict(state_dict, policy_name=None):
+    saved_policy = "pair_policy_SA" if "sensor_attention.in_proj_weight" in state_dict else "pair_policy_mlp"
+    if policy_name is not None and policy_name != saved_policy:
+        raise ValueError(f"Requested policy {policy_name} does not match checkpoint policy {saved_policy}")
+    policy = create_pair_policy(saved_policy, hidden_dim=state_dict["sensor_encoder.0.weight"].shape[0])
+    policy.load_state_dict(state_dict)
+    return policy
+
+
+def load_pair_policy(path, policy_name=None):
     """Load a policy state_dict or the policy from a training checkpoint."""
     state_dict = torch.load(path, map_location="cpu", weights_only=True)
     if "policy" in state_dict:
         state_dict = state_dict["policy"]
-    policy = PairPolicyMLP(hidden_dim=state_dict["sensor_encoder.0.weight"].shape[0])
-    policy.load_state_dict(state_dict)
-    return policy
+    return policy_from_state_dict(state_dict, policy_name)
