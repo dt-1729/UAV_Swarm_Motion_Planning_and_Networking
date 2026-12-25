@@ -1,0 +1,69 @@
+{
+  "models": [
+    {
+      "method": "Policy 1",
+      "path": "/projects/illinois/eng/mechse/salapaka/dhananjay/UAV_Swarm_Motion_Planning_and_Networking/mappo1/training_results/pair_policy_mlp/train_ns_50_nu_6_20261224_122507_929758/checkpoints/episode_000050.pt",
+      "sha256": "c3afc25a9d110ff002cbec84a70492b553b10f74dd2d7521587d25ad8e89bb52"
+    },
+    {
+      "method": "Policy 2",
+      "path": "/projects/illinois/eng/mechse/salapaka/dhananjay/UAV_Swarm_Motion_Planning_and_Networking/mappo1/training_results/pair_policy_SA/train_ns_50_nu_6_20261224_174539_969321/checkpoints/episode_000075.pt",
+      "sha256": "a5a4a320fea1454e1e3f93c34f7e55004c0198777d4e27918aebba4ed1fb655d"
+    }
+  ],
+  "trials": 3,
+  "first_seed": 0,
+  "max_time_s": 500.0,
+  "scenarios": [
+    [
+      15,
+      4
+    ],
+    [
+      34,
+      8
+    ],
+    [
+      53,
+      11
+    ],
+    [
+      72,
+      15
+    ],
+    [
+      100,
+      20
+    ]
+  ],
+  "reference_sensors": 50,
+  "reference_area_m2": 1000000,
+  "sensor_layout": "stratified",
+  "head_motion": "stationary",
+  "time_metric": "completion time capped at max_time; incomplete runs use max_time",
+  "sensors_collected_metric": "number of unique sensors visited at the observed stop or time limit",
+  "energy_metric": "sum of modelled power at average step velocities, including head and hover, until rollout stop or time limit; battery energy is not depleted",
+  "uncertainty": "95% percentile bootstrap over paired seeds (2000 resamples; at least two trials)",
+  "environment": {
+    "dt_s": 0.1,
+    "u2u_range_m": 100.0,
+    "u2s_range_m": 50.0,
+    "u2u_safe_distance_m": 5.0,
+    "minimum_height_m": 20.0,
+    "maximum_height_m": 400.0,
+    "head_max_speed_m_s": 7.0,
+    "follower_max_speed_m_s": 7.0,
+    "collision_filter": false,
+    "height_filter": false,
+    "power_parameters": {
+      "P0": 79.86,
+      "P1": 88.63,
+      "v_tip": 120.0,
+      "v0": 4.03,
+      "d0": 0.6,
+      "rho": 1.225,
+      "s": 0.05,
+      "A": 0.503
+    }
+  }
+}

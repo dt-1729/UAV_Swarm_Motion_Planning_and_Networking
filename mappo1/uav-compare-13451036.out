@@ -1,0 +1,112 @@
+Job ID: 13451036
+Node: ccc0292
+Working directory: /projects/illinois/eng/mechse/salapaka/dhananjay/UAV_Swarm_Motion_Planning_and_Networking/mappo1
+Launching: /projects/illinois/eng/mechse/salapaka/dhananjay/UAV_Swarm_Motion_Planning_and_Networking/mappo1/../../.venv/bin/python compare.py --model training_results/pair_policy_mlp/train_ns_50_nu_6_20261224_122507_929758/checkpoints/episode_000050.pt training_results/pair_policy_SA/train_ns_50_nu_6_20261224_174539_969321/checkpoints/episode_000075.pt --trials 3 --max-time 500
+Scenario 15 sensors / 4 UAVs, seed 0
+UAV-to-sensor range: 50.0
+UAV-to-UAV range: 100.0
+UAV-to-base station range: 200.0
+UAV-to-UAV safe distance: 5.0
+Minimum UAV height: 20.0
+  Heuristic: time_limit, time=500.00 s, energy=283.65 kJ, sensors=8/15
+  Policy 1: time_limit, time=500.00 s, energy=284.40 kJ, sensors=3/15
+  Policy 2: time_limit, time=500.00 s, energy=285.18 kJ, sensors=3/15
+Scenario 15 sensors / 4 UAVs, seed 1
+UAV-to-sensor range: 50.0
+UAV-to-UAV range: 100.0
+UAV-to-base station range: 200.0
+UAV-to-UAV safe distance: 5.0
+Minimum UAV height: 20.0
+  Heuristic: time_limit, time=500.00 s, energy=285.22 kJ, sensors=8/15
+  Policy 1: time_limit, time=500.00 s, energy=283.67 kJ, sensors=8/15
+  Policy 2: time_limit, time=500.00 s, energy=285.12 kJ, sensors=7/15
+Scenario 15 sensors / 4 UAVs, seed 2
+UAV-to-sensor range: 50.0
+UAV-to-UAV range: 100.0
+UAV-to-base station range: 200.0
+UAV-to-UAV safe distance: 5.0
+Minimum UAV height: 20.0
+  Heuristic: time_limit, time=500.00 s, energy=284.09 kJ, sensors=4/15
+  Policy 1: time_limit, time=500.00 s, energy=285.00 kJ, sensors=3/15
+  Policy 2: time_limit, time=500.00 s, energy=285.29 kJ, sensors=4/15
+Scenario 34 sensors / 8 UAVs, seed 0
+UAV-to-sensor range: 50.0
+UAV-to-UAV range: 100.0
+UAV-to-base station range: 200.0
+UAV-to-UAV safe distance: 5.000000000000001
+Minimum UAV height: 20.000000000000004
+[swarm_env] connectivity filter did not converge (Iteration limit reached); checking the solution
+  Heuristic: time_limit, time=500.00 s, energy=549.87 kJ, sensors=28/34
+  Policy 1: time_limit, time=500.00 s, energy=549.44 kJ, sensors=10/34
+  Policy 2: time_limit, time=500.00 s, energy=551.40 kJ, sensors=18/34
+Scenario 34 sensors / 8 UAVs, seed 1
+UAV-to-sensor range: 50.0
+UAV-to-UAV range: 100.0
+UAV-to-base station range: 200.0
+UAV-to-UAV safe distance: 5.000000000000001
+Minimum UAV height: 20.000000000000004
+[swarm_env] connectivity filter did not converge (Iteration limit reached); checking the solution
+  Heuristic: time_limit, time=500.00 s, energy=550.79 kJ, sensors=29/34
+  Policy 1: time_limit, time=500.00 s, energy=549.94 kJ, sensors=10/34
+  Policy 2: time_limit, time=500.00 s, energy=554.41 kJ, sensors=23/34
+Scenario 34 sensors / 8 UAVs, seed 2
+UAV-to-sensor range: 50.0
+UAV-to-UAV range: 100.0
+UAV-to-base station range: 200.0
+UAV-to-UAV safe distance: 5.000000000000001
+Minimum UAV height: 20.000000000000004
+  Heuristic: completed, time=496.90 s, energy=546.26 kJ, sensors=34/34
+  Policy 1: time_limit, time=500.00 s, energy=549.73 kJ, sensors=12/34
+  Policy 2: time_limit, time=500.00 s, energy=553.69 kJ, sensors=15/34
+Scenario 53 sensors / 11 UAVs, seed 0
+UAV-to-sensor range: 50.00000000000001
+UAV-to-UAV range: 100.00000000000001
+UAV-to-base station range: 200.00000000000003
+UAV-to-UAV safe distance: 5.0
+Minimum UAV height: 20.0
+[swarm_env] connectivity filter did not converge (Iteration limit reached); checking the solution
+  Heuristic: time_limit, time=500.00 s, energy=748.68 kJ, sensors=35/53
+  Policy 1: time_limit, time=500.00 s, energy=750.24 kJ, sensors=29/53
+[swarm_env] connectivity filter did not converge (Iteration limit reached); checking the solution
+  Policy 2: time_limit, time=500.00 s, energy=750.35 kJ, sensors=35/53
+Scenario 53 sensors / 11 UAVs, seed 1
+UAV-to-sensor range: 50.00000000000001
+UAV-to-UAV range: 100.00000000000001
+UAV-to-base station range: 200.00000000000003
+UAV-to-UAV safe distance: 5.0
+Minimum UAV height: 20.0
+[swarm_env] connectivity filter did not converge (Iteration limit reached); checking the solution
+  Heuristic: time_limit, time=500.00 s, energy=748.78 kJ, sensors=41/53
+  Policy 1: time_limit, time=500.00 s, energy=749.54 kJ, sensors=33/53
+[swarm_env] connectivity filter did not converge (Iteration limit reached); checking the solution
+  Policy 2: time_limit, time=500.00 s, energy=751.54 kJ, sensors=43/53
+Scenario 53 sensors / 11 UAVs, seed 2
+UAV-to-sensor range: 50.00000000000001
+UAV-to-UAV range: 100.00000000000001
+UAV-to-base station range: 200.00000000000003
+UAV-to-UAV safe distance: 5.0
+Minimum UAV height: 20.0
+[swarm_env] connectivity filter did not converge (Iteration limit reached); checking the solution
+  Heuristic: time_limit, time=500.00 s, energy=748.31 kJ, sensors=34/53
+[swarm_env] connectivity filter did not converge (Iteration limit reached); checking the solution
+  Policy 1: time_limit, time=500.00 s, energy=749.55 kJ, sensors=37/53
+  Policy 2: time_limit, time=500.00 s, energy=750.81 kJ, sensors=30/53
+Scenario 72 sensors / 15 UAVs, seed 0
+UAV-to-sensor range: 50.0
+UAV-to-UAV range: 100.0
+UAV-to-base station range: 200.0
+UAV-to-UAV safe distance: 5.0
+Minimum UAV height: 20.0
+[swarm_env] connectivity filter did not converge (Iteration limit reached); checking the solution
+  Heuristic: time_limit, time=500.00 s, energy=1015.75 kJ, sensors=64/72
+[swarm_env] connectivity filter did not converge (Iteration limit reached); checking the solution
+  Policy 1: time_limit, time=500.00 s, energy=1014.32 kJ, sensors=60/72
+[swarm_env] connectivity filter did not converge (Iteration limit reached); checking the solution
+  Policy 2: time_limit, time=500.00 s, energy=1016.28 kJ, sensors=51/72
+Scenario 72 sensors / 15 UAVs, seed 1
+UAV-to-sensor range: 50.0
+UAV-to-UAV range: 100.0
+UAV-to-base station range: 200.0
+UAV-to-UAV safe distance: 5.0
+Minimum UAV height: 20.0
+  Heuristic: time_limit, time=500.00 s, energy=1014.38 kJ, sensors=51/72
