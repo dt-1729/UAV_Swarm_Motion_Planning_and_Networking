@@ -4,11 +4,12 @@ import numpy as np
 import torch
 
 
-def states_to_policy_tensors(states, device=None):
+def states_to_policy_tensors(states, device=None, include_neighbor_proximity=False):
     """Return policy inputs batched in ascending follower UAV-ID order.
 
-    The returned tuple can be passed directly to either pair policy. UAV IDs
-    for the batch rows are sorted(states["follower_state"]).
+    The returned tuple can be passed directly to a pair policy. UAV IDs for
+    the batch rows are sorted(states["follower_state"]). Set
+    include_neighbor_proximity for the sensor- and neighbor-aware policy.
     """
     followers = states["follower_state"]
     follower_ids = sorted(followers)
@@ -26,6 +27,10 @@ def states_to_policy_tensors(states, device=None):
         "neighbor_vel": batch("neighbor_vel", torch.float32),
         "neighbor_hop_ids": batch("neighbor_hop_ids", torch.int64),
     }
+    if include_neighbor_proximity:
+        observation["neighbor_mask"] = batch("neighbor_mask", torch.bool)
+        observation["neighbor_step_scale"] = batch("neighbor_step_scale", torch.float32)
+        observation["u2s_range"] = batch("u2s_range", torch.float32)
     return (
         observation,
         batch("parent_eligible", torch.bool),
