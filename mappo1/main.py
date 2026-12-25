@@ -63,7 +63,7 @@ def parse_args(argv=None):
         help="policy state_dict or training checkpoint for simulation or initializing training",
     )
     parser.add_argument(
-        "--policy", choices=("pair_policy_mlp", "pair_policy_SA"),
+        "--policy", choices=("pair_policy_mlp", "pair_policy_SA", "pair_policy_SNA"),
         help="policy architecture (default: pair_policy_mlp, or inferred from the checkpoint)",
     )
     parser.add_argument(
@@ -218,6 +218,8 @@ def main():
                 final_checkpoint,
                 output_dir / f"policy{suffix}.pt",
                 output_dir / f"critic{suffix}.pt",
+                output_dir / f"training_metrics{suffix}.csv",
+                output_dir / f"training_plot{suffix}.png",
             ]
             if args.checkpoint_every:
                 first_checkpoint = (trainer.episodes_completed // args.checkpoint_every + 1) * args.checkpoint_every
@@ -229,10 +231,13 @@ def main():
                 if path.exists():
                     raise FileExistsError(f"Training output already exists: {path}")
             print(f"Training for {args.episodes} episodes; checkpoints will be saved to {output_dir}")
-            trainer.train(args.episodes, checkpoint_dir=output_dir / "checkpoints", checkpoint_every=args.checkpoint_every)
+            trainer.train(
+                args.episodes, checkpoint_dir=output_dir / "checkpoints",
+                checkpoint_every=args.checkpoint_every, output_dir=output_dir, suffix=suffix,
+            )
             trainer.save_checkpoint(final_checkpoint)
             trainer.save(output_dir, suffix=suffix)
-            print(f"Training checkpoints saved to {output_dir}")
+            print(f"Training checkpoints and plots saved to {output_dir}")
             return
 
         if __package__:

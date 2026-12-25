@@ -106,11 +106,22 @@ def create_pair_policy(policy_name, hidden_dim=128):
         else:
             from pair_policy_SA import PairPolicySA
         return PairPolicySA(hidden_dim=hidden_dim)
+    if policy_name == "pair_policy_SNA":
+        if __package__:
+            from .pair_policy_SNA import PairPolicySNA
+        else:
+            from pair_policy_SNA import PairPolicySNA
+        return PairPolicySNA(hidden_dim=hidden_dim)
     raise ValueError(f"Unknown policy: {policy_name}")
 
 
 def policy_from_state_dict(state_dict, policy_name=None):
-    saved_policy = "pair_policy_SA" if "sensor_attention.in_proj_weight" in state_dict else "pair_policy_mlp"
+    if "neighbor_proximity_encoder.0.weight" in state_dict:
+        saved_policy = "pair_policy_SNA"
+    elif "sensor_attention.in_proj_weight" in state_dict:
+        saved_policy = "pair_policy_SA"
+    else:
+        saved_policy = "pair_policy_mlp"
     if policy_name is not None and policy_name != saved_policy:
         raise ValueError(f"Requested policy {policy_name} does not match checkpoint policy {saved_policy}")
     policy = create_pair_policy(saved_policy, hidden_dim=state_dict["sensor_encoder.0.weight"].shape[0])
