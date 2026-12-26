@@ -1,0 +1,98 @@
+Job ID: 13466650
+Node: ccc0361
+Working directory: /projects/illinois/eng/mechse/salapaka/dhananjay/UAV_Swarm_Motion_Planning_and_Networking/mappo1
+Launching: /projects/illinois/eng/mechse/salapaka/dhananjay/UAV_Swarm_Motion_Planning_and_Networking/mappo1/../../.venv/bin/python main.py --mode train --episodes 500 --n-uavs 10 --n-sensors 70 --checkpoint-every 25 --policy pair_policy_SNA
+UAV-to-sensor range: 50.0
+UAV-to-UAV range: 100.0
+UAV-to-base station range: 200.0
+UAV-to-UAV safe distance: 5.0
+Minimum UAV height: 20.0
+Training for 500 episodes; checkpoints will be saved to training_results/pair_policy_SNA/train_ns_70_nu_10_20261225_091045_243310
+episode: 1	steps: 3001	reward: 28.4616	visited: 0.2571
+episode: 2	steps: 3001	reward: 23.6992	visited: 0.2143
+episode: 3	steps: 3001	reward: 26.8735	visited: 0.2429
+episode: 4	steps: 3001	reward: 28.4613	visited: 0.2571
+episode: 5	steps: 3001	reward: 22.112	visited: 0.2000
+episode: 6	steps: 3001	reward: 31.6366	visited: 0.2857
+episode: 7	steps: 3001	reward: 36.3977	visited: 0.3286
+episode: 8	steps: 3001	reward: 30.0488	visited: 0.2714
+episode: 9	steps: 3001	reward: 33.2226	visited: 0.3000
+episode: 10	steps: 3001	reward: 28.4613	visited: 0.2571
+episode: 11	steps: 3001	reward: 42.7452	visited: 0.3857
+episode: 12	steps: 3001	reward: 25.2861	visited: 0.2286
+episode: 13	steps: 3001	reward: 37.9843	visited: 0.3429
+episode: 14	steps: 3001	reward: 26.8739	visited: 0.2429
+episode: 15	steps: 3001	reward: 30.0487	visited: 0.2714
+episode: 16	steps: 3001	reward: 23.6986	visited: 0.2143
+episode: 17	steps: 3001	reward: 25.2867	visited: 0.2286
+episode: 18	steps: 3001	reward: 26.874	visited: 0.2429
+episode: 19	steps: 3001	reward: 30.0486	visited: 0.2714
+episode: 20	steps: 3001	reward: 30.0486	visited: 0.2714
+episode: 21	steps: 3001	reward: 33.2231	visited: 0.3000
+episode: 22	steps: 3001	reward: 36.3972	visited: 0.3286
+episode: 23	steps: 3001	reward: 30.0489	visited: 0.2714
+episode: 24	steps: 3001	reward: 34.81	visited: 0.3143
+episode: 25	steps: 3001	reward: 30.0484	visited: 0.2714
+Saved checkpoint: training_results/pair_policy_SNA/train_ns_70_nu_10_20261225_091045_243310/checkpoints/episode_000025.pt
+episode: 26	steps: 3001	reward: 34.8101	visited: 0.3143
+episode: 27	steps: 3001	reward: 25.2863	visited: 0.2286
+episode: 28	steps: 3001	reward: 26.8738	visited: 0.2429
+episode: 29	steps: 3001	reward: 33.2228	visited: 0.3000
+episode: 30	steps: 3001	reward: 20.5244	visited: 0.1857
+episode: 31	steps: 3001	reward: 28.4617	visited: 0.2571
+episode: 32	steps: 3001	reward: 25.2867	visited: 0.2286
+episode: 33	steps: 3001	reward: 30.0489	visited: 0.2714
+episode: 34	steps: 3001	reward: 31.6364	visited: 0.2857
+episode: 35	steps: 3001	reward: 18.9368	visited: 0.1714
+episode: 36	steps: 3001	reward: 22.1119	visited: 0.2000
+episode: 37	steps: 3001	reward: 30.0488	visited: 0.2714
+episode: 38	steps: 3001	reward: 33.2234	visited: 0.3000
+episode: 39	steps: 3001	reward: 33.2229	visited: 0.3000
+episode: 40	steps: 3001	reward: 34.8102	visited: 0.3143
+episode: 41	steps: 3001	reward: 22.1113	visited: 0.2000
+episode: 42	steps: 3001	reward: 25.2865	visited: 0.2286
+episode: 43	steps: 3001	reward: 26.8737	visited: 0.2429
+episode: 44	steps: 3001	reward: 23.6992	visited: 0.2143
+episode: 45	steps: 3001	reward: 26.8739	visited: 0.2429
+episode: 46	steps: 3001	reward: 36.3966	visited: 0.3286
+episode: 47	steps: 3001	reward: 30.0491	visited: 0.2714
+episode: 48	steps: 3001	reward: 33.2234	visited: 0.3000
+episode: 49	steps: 3001	reward: 39.5711	visited: 0.3571
+episode: 50	steps: 3001	reward: 34.8099	visited: 0.3143
+Saved checkpoint: training_results/pair_policy_SNA/train_ns_70_nu_10_20261225_091045_243310/checkpoints/episode_000050.pt
+episode: 51	steps: 3001	reward: 26.8744	visited: 0.2429
+episode: 52	steps: 3001	reward: 26.8736	visited: 0.2429
+episode: 53	steps: 3001	reward: 23.6991	visited: 0.2143
+episode: 54	steps: 3001	reward: 36.3975	visited: 0.3286
+episode: 55	steps: 3001	reward: 36.3975	visited: 0.3286
+episode: 56	steps: 3001	reward: 25.2864	visited: 0.2286
+episode: 57	steps: 3001	reward: 33.223	visited: 0.3000
+episode: 58	steps: 3001	reward: 20.5241	visited: 0.1857
+episode: 59	steps: 3001	reward: 28.4616	visited: 0.2571
+episode: 60	steps: 3001	reward: 33.2234	visited: 0.3000
+episode: 61	steps: 3001	reward: 23.6992	visited: 0.2143
+episode: 62	steps: 3001	reward: 25.2863	visited: 0.2286
+episode: 63	steps: 3001	reward: 30.049	visited: 0.2714
+episode: 64	steps: 3001	reward: 30.0491	visited: 0.2714
+episode: 65	steps: 3001	reward: 34.8104	visited: 0.3143
+episode: 66	steps: 3001	reward: 25.2872	visited: 0.2286
+episode: 67	steps: 3001	reward: 28.4615	visited: 0.2571
+episode: 68	steps: 3001	reward: 28.4614	visited: 0.2571
+episode: 69	steps: 3001	reward: 25.2864	visited: 0.2286
+episode: 70	steps: 3001	reward: 25.2862	visited: 0.2286
+episode: 71	steps: 3001	reward: 26.8742	visited: 0.2429
+episode: 72	steps: 3001	reward: 20.5244	visited: 0.1857
+episode: 73	steps: 3001	reward: 25.2859	visited: 0.2286
+episode: 74	steps: 3001	reward: 33.2234	visited: 0.3000
+episode: 75	steps: 3001	reward: 26.8741	visited: 0.2429
+Saved checkpoint: training_results/pair_policy_SNA/train_ns_70_nu_10_20261225_091045_243310/checkpoints/episode_000075.pt
+episode: 76	steps: 3001	reward: 34.8104	visited: 0.3143
+episode: 77	steps: 3001	reward: 34.8101	visited: 0.3143
+episode: 78	steps: 3001	reward: 25.2867	visited: 0.2286
+episode: 79	steps: 3001	reward: 36.397	visited: 0.3286
+episode: 80	steps: 3001	reward: 31.6362	visited: 0.2857
+episode: 81	steps: 3001	reward: 31.6362	visited: 0.2857
+episode: 82	steps: 3001	reward: 34.8099	visited: 0.3143
+episode: 83	steps: 3001	reward: 39.5716	visited: 0.3571
+episode: 84	steps: 3001	reward: 34.8102	visited: 0.3143
+episode: 85	steps: 3001	reward: 33.223	visited: 0.3000

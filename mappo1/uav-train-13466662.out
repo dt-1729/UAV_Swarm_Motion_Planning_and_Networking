@@ -1,0 +1,9 @@
+Job ID: 13466662
+Node: ccc0366
+Working directory: /projects/illinois/eng/mechse/salapaka/dhananjay/UAV_Swarm_Motion_Planning_and_Networking/mappo1
+Launching: /projects/illinois/eng/mechse/salapaka/dhananjay/UAV_Swarm_Motion_Planning_and_Networking/mappo1/../../.venv/bin/python main.py --mode train --episodes 500 --n-uavs 10 --n-sensors 70 --checkpoint-every 25 --policy pair_policy_SA
+UAV-to-sensor range: 50.0
+UAV-to-UAV range: 100.0
+UAV-to-base station range: 200.0
+UAV-to-UAV safe distance: 5.0
+Minimum UAV height: 20.0

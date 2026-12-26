@@ -30,7 +30,7 @@ if [[ ! -f main.py ]]; then
     exit 1
 fi
 
-PYTHON_BIN="${PYTHON_BIN:-$SLURM_SUBMIT_DIR/../.venv/bin/python}"
+PYTHON_BIN="${PYTHON_BIN:-$SLURM_SUBMIT_DIR/../../.venv/bin/python}"
 if [[ ! -x "$PYTHON_BIN" ]]; then
     echo "ERROR: Python executable not found or not executable: $PYTHON_BIN" >&2
     echo "Set PYTHON_BIN to a cluster Python environment containing the project dependencies." >&2

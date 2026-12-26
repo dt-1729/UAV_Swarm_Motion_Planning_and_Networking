@@ -1,0 +1,2 @@
+ERROR: Python executable not found or not executable: /projects/illinois/eng/mechse/salapaka/dhananjay/UAV_Swarm_Motion_Planning_and_Networking/mappo1/../.venv/bin/python
+Set PYTHON_BIN to a cluster Python environment containing the project dependencies.

@@ -1,0 +1,6 @@
+srun: got SIGCONT
+[2026-12-25T09:10:29.979] error: *** STEP 13466662.0 ON ccc0366 CANCELLED AT 2026-12-25T09:10:29 DUE to SIGNAL Terminated ***
+[2026-12-25T09:10:29.979] error: *** JOB 13466662 ON ccc0366 CANCELLED AT 2026-12-25T09:10:29 DUE to SIGNAL Terminated ***
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 22 seconds for job step to finish.
+srun: error: ccc0366: task 0: Terminated
