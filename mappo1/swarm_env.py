@@ -43,6 +43,7 @@ class UAVSwarmEnv3D:
 		self.connectivity_update_freq = max(1, int(connectivity_update_freq))
 		self.update_counter = 0
 		self.cumulative_reward = 0.0
+		self.previous_sensor_targets = np.full(self.n_uavs, -1, dtype=int)
 
 		# head UAV
 		self.head_uav_idx = 0
@@ -1058,12 +1059,14 @@ class UAVSwarmEnv3D:
 		self.time_penalty = -self.time_penalty_coeff * self.dt / self.max_time / (self.n_uavs - 1)
 		return self.sensor_collection_reward + self.time_penalty
 
-	def update_states(self, include_neighbor_proximity=False):
+	def update_states(self, include_neighbor_proximity=False, include_neighbor_targets=False):
 		"""Build each follower's observation from the current swarm and sensor states.
 
 		Neighbor arrays have one slot per UAV ID and normally include non-descendant
-		neighbors. With include_neighbor_proximity, positions and velocities include
-		all communication neighbors. Parent eligibility and cones follow the tree,
+		neighbors. With include_neighbor_proximity or include_neighbor_targets,
+		positions and velocities include all communication neighbors. The latter
+		also provides their preceding-step target locations and validity.
+		Parent eligibility and cones follow the tree,
 		degree, range, and one-step feasibility checks. A hop ID of -1 means
 		the neighbor is a descendant, disconnected from the head, or absent.
 		Positions and velocities are normalized.
@@ -1085,7 +1088,9 @@ class UAVSwarmEnv3D:
 			neighbor_pos = np.zeros((self.n_uavs, 3))
 			neighbor_vel = np.zeros((self.n_uavs, 3))
 			neighbor_hop_ids = np.full(self.n_uavs, -1, dtype=int)
-			observed_neighbors = communication_neighbors if include_neighbor_proximity else neighbors
+			observed_neighbors = communication_neighbors if (
+				include_neighbor_proximity or include_neighbor_targets
+			) else neighbors
 			neighbor_pos[observed_neighbors] = self._normalize_positions(self.uav_locs[observed_neighbors])
 			neighbor_vel[observed_neighbors] = self.uav_velocities[observed_neighbors] / self.follower_v_max
 			connected_neighbors = [neighbor for neighbor in neighbors if np.isfinite(self.hop_ids[neighbor])]
@@ -1122,11 +1127,21 @@ class UAVSwarmEnv3D:
 				"remaining_sensor_coverage": 1 - np.sum(self.visited) / self.n_sensors,
 				"remaining_time": 1 - self.current_time / self.max_time,
 			}
-			if include_neighbor_proximity:
+			if include_neighbor_proximity or include_neighbor_targets:
 				next_states["follower_state"][uav_id]["neighbor_mask"] = self.uav_connectivity[uav_id].copy()
+			if include_neighbor_proximity:
 				next_states["follower_state"][uav_id]["neighbor_step_scale"] = (
 					self.follower_v_max * self.dt / np.abs(np.max(self.space_span))
 				)
+			if include_neighbor_targets:
+				target_valid = np.zeros(self.n_uavs, dtype=bool)
+				target_valid[communication_neighbors] = self.previous_sensor_targets[communication_neighbors] >= 0
+				target_pos = np.zeros((self.n_uavs, 3))
+				target_pos[target_valid] = self._normalize_positions(
+					self.sensor_locs[self.previous_sensor_targets[target_valid]]
+				)
+				next_states["follower_state"][uav_id]["neighbor_target_pos"] = target_pos
+				next_states["follower_state"][uav_id]["neighbor_target_valid"] = target_valid
 
 		return next_states
 
@@ -1448,6 +1463,7 @@ class UAVSwarmEnv3D:
 
 		reward = self.collect_rewards(sensor_targets)
 		self.cumulative_reward += reward
+		self.previous_sensor_targets = sensor_targets.copy()
 
 		# update current time
 		self.current_time += self.dt
@@ -1477,8 +1493,8 @@ class UAVSwarmEnv3D:
 			"collected_sensors": list(self._collected_sensor_events),
 		}
 
-		# if self.log_steps:
-		# 	print(f"time: {self.current_time:.4f}\tcumulative_collected_sensor: {self.uav_sensor_coverage.sum():.4f}")
+		if self.log_steps:
+			print(f"time: {self.current_time:.4f}\tcumulative_collected_sensor: {self.uav_sensor_coverage.sum():.4f}")
 
 		return next_state, reward, terminated, truncated, info
 
@@ -1506,6 +1522,7 @@ class UAVSwarmEnv3D:
 		self.remaining_energy = self.max_energy * np.ones(self.n_uavs)
 		self.current_time = 0.0
 		self.cumulative_reward = 0.0
+		self.previous_sensor_targets = np.full(self.n_uavs, -1, dtype=int)
 		if hasattr(self, "_head_heading"):
 			self._reset_head_heading()
 		if hasattr(self, "_head_perimeter_target_idx"):

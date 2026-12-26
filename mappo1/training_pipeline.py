@@ -111,6 +111,7 @@ class MAPPOTrainer:
         env.use_parent_tree_filter = True
         steps = []
         include_neighbor_proximity = getattr(self.policy, "requires_neighbor_proximity", False)
+        include_neighbor_targets = getattr(self.policy, "requires_neighbor_targets", False)
         try:
             env.reset_env(env.n_sensors)
             follower_ids = [i for i in range(env.n_uavs) if i != env.head_uav_idx]
@@ -125,11 +126,13 @@ class MAPPOTrainer:
 
                     for uav_id in follower_ids:
                         state = env.update_states(
-                            include_neighbor_proximity=include_neighbor_proximity
+                            include_neighbor_proximity=include_neighbor_proximity,
+                            include_neighbor_targets=include_neighbor_targets,
                         )["follower_state"][uav_id]
                         observation, eligible, axis, angle = states_to_policy_tensors(
                             {"follower_state": {uav_id: state}}, device=self.device,
                             include_neighbor_proximity=include_neighbor_proximity,
+                            include_neighbor_targets=include_neighbor_targets,
                         )
                         observation = _snapshot(observation)
                         eligible, axis, angle = eligible.clone(), axis.clone(), angle.clone()

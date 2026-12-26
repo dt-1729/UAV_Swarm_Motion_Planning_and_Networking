@@ -21,6 +21,7 @@ def simulate_mlp_policy(env, policy, max_steps=None, reset=True):
     env.use_parent_tree_filter = True
     policy.eval()
     include_neighbor_proximity = getattr(policy, "requires_neighbor_proximity", False)
+    include_neighbor_targets = getattr(policy, "requires_neighbor_targets", False)
     try:
         if reset:
             env.reset_env(env.n_sensors)
@@ -43,11 +44,13 @@ def simulate_mlp_policy(env, policy, max_steps=None, reset=True):
 
                 for uav_id in follower_ids:
                     state = env.update_states(
-                        include_neighbor_proximity=include_neighbor_proximity
+                        include_neighbor_proximity=include_neighbor_proximity,
+                        include_neighbor_targets=include_neighbor_targets,
                     )["follower_state"][uav_id]
                     inputs = states_to_policy_tensors(
                         {"follower_state": {uav_id: state}},
                         include_neighbor_proximity=include_neighbor_proximity,
+                        include_neighbor_targets=include_neighbor_targets,
                     )
                     probabilities, pair_mask = policy(*inputs)
                     if pair_mask.any():

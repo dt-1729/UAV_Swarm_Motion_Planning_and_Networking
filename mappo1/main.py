@@ -63,7 +63,7 @@ def parse_args(argv=None):
         help="policy state_dict or training checkpoint for simulation or initializing training",
     )
     parser.add_argument(
-        "--policy", choices=("pair_policy_mlp", "pair_policy_SA", "pair_policy_SNA"),
+        "--policy", choices=("pair_policy_mlp", "pair_policy_SA", "pair_policy_SNA", "pair_policy_SNA1"),
         help="policy architecture (default: pair_policy_mlp, or inferred from the checkpoint)",
     )
     parser.add_argument(

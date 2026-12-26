@@ -112,11 +112,19 @@ def create_pair_policy(policy_name, hidden_dim=128):
         else:
             from pair_policy_SNA import PairPolicySNA
         return PairPolicySNA(hidden_dim=hidden_dim)
+    if policy_name == "pair_policy_SNA1":
+        if __package__:
+            from .pair_policy_SNA1 import PairPolicySNA1
+        else:
+            from pair_policy_SNA1 import PairPolicySNA1
+        return PairPolicySNA1(hidden_dim=hidden_dim)
     raise ValueError(f"Unknown policy: {policy_name}")
 
 
 def policy_from_state_dict(state_dict, policy_name=None):
-    if "neighbor_proximity_encoder.0.weight" in state_dict:
+    if "neighbor_attention.in_proj_weight" in state_dict:
+        saved_policy = "pair_policy_SNA1"
+    elif "neighbor_proximity_encoder.0.weight" in state_dict:
         saved_policy = "pair_policy_SNA"
     elif "sensor_attention.in_proj_weight" in state_dict:
         saved_policy = "pair_policy_SA"
